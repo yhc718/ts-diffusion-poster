@@ -45,32 +45,42 @@ save(fig,'support')
 s=data('nuplan_sweep'); assert s['N']==50 and s['K']==16
 r=s['summary']; aa=np.array([0.,.3,.5,.7,1.,1.3])
 fig=plt.figure(figsize=(9.0,4.48))
-for i,(key,title,limit,ticks,fac,fmt) in enumerate([('ego_pairwise_fde','Endpoint spread (m)',4.51,[0,2,4],1,'.2f'),('ego_miss_rate_2m','Miss rate (%)',62,[0,25,50],100,'.0f')]):
-    y=np.array([r[f'ts_a{v:.1f}_x0'][key]*fac for v in aa]); ref=r['dpm_default'][key]*fac
+for i,(key,title,limit,ticks,fac,fmt) in enumerate([('ego_pairwise_fde','Endpoint diversity (m)',4.51,[0,2,4],1,'.2f'),('ego_miss_rate_2m','Miss rate (%)',51,[0,20,40],100,'.0f')]):
+    y=np.array([r[f'ts_a{v:.1f}_x0'][key]*fac for v in aa])
     a=fig.add_axes([.064+i*.52,.225,.394,.61])
     a.set_xlim(-.05,1.5);a.set_ylim(0,limit)
     a.set_yticks(ticks);a.set_xticks([0,.5,1,1.3],['0','0.5','1','1.3'])
-    a.tick_params(labelsize=15.5,pad=5,colors='black');a.spines['bottom'].set_color(K)
-    a.axhline(ref,color='#444444',lw=1.9,ls=(0,(5,4)))
+    a.tick_params(labelsize=17.5,pad=5,colors='black');a.spines['bottom'].set_color(K)
     a.plot(aa,y,color=B,lw=3.25,marker='o',ms=7)
-    a.set_title(title,fontsize=18,weight=600,pad=12,loc='left')
-    a.set_xlabel('α',fontsize=17,labelpad=2)
-    a.annotate(format(y[-1],fmt),xy=(1.3,y[-1]),xytext=(0,10),textcoords='offset points',ha='center',fontsize=17,color=B,weight=600)
-    a.annotate('Official  '+format(ref,fmt),xy=(.68,ref),xytext=(0,7),textcoords='offset points',ha='center',fontsize=15.5,color=K)
+    a.set_title(title,fontsize=20,weight=600,pad=12,loc='left')
+    a.set_xlabel('α',fontsize=18,labelpad=2)
+    for j in (0,-1):
+        below = (i==0 and j==0) or (i==1 and j==-1)
+        a.annotate(format(y[j],fmt), xy=(aa[j],y[j]),
+                   xytext=(0,-10 if below else 9),textcoords='offset points',
+                   ha='center',va='top' if below else 'bottom',fontsize=19,
+                   color=B,weight=600)
 save(fig,'sweep')
-fig=plt.figure(figsize=(9.0,4.8))
-a=fig.add_axes([0,0,1,1]);a.axis('off');a.set(xlim=(0,100),ylim=(0,10))
+# Shared scales within each metric. These are two independent evaluations.
+fig=plt.figure(figsize=(9,4.75))
+a=fig.add_axes([0,0,1,1]);a.axis('off');a.set(xlim=(0,100),ylim=(0,52))
+def label(x,y,t,style='normal',color=K,fs=22,align='left'):
+    a.text(x,y,t,fontsize=fs,weight=style,color=color,ha=align,va='center')
+for x,title in [(0,'Sampler'),(25,'Diversity (m) ↑'),(64,'Miss rate ↓')]:
+    label(x,49,title,600,fs=22)
 for i,(f,n,keys,name) in enumerate([('diffusion_planner',48,['dpm_default','ts_only'],'Diffusion Planner'),('flow_planner',32,['flow_official','flow_ts_only'],'Flow-Planner')]):
     obj=data(f); assert obj['K']==16 and obj['num_scenarios']==n
-    y=9.25-5.18*i
-    a.text(0,y,name+'   ('+str(n)+' scenes)',fontsize=19,weight=600,va='center')
+    y=41-22*i
+    label(0,y,f'{name}  ({n} scenes)',600,fs=22.5)
     for j,key in enumerate(keys):
-        v=obj['summary'][key]['Miss%']
-        yc=y-1.42-j*1.36
-        a.text(0,yc,['Official','TS'][j],fontsize=18,va='center',color=K if j==0 else B)
-        w=v*1.39
-        a.add_patch(Rectangle((18,yc-.45),w,.9,fc=('#B2B6BF',B)[j],ec='none'))
-        a.text(19.6+w,yc,f'{v:.1f}%',fontsize=17.5,va='center',color=(K,B)[j],weight=600)
+        row=obj['summary'][key]
+        yc=y-6.4-j*6.3
+        color=B if j else K
+        label(0,yc,['Official','TS'][j],600 if j else 'normal',color)
+        for x,field,scale,fmt,tx in [(25,'pwFDE',4.0,'.2f',60),(64,'Miss%',50.0,'.1f',99.7)]:
+            v=row[field]
+            a.barh(yc,23.2*v/scale,height=3.0,left=x,color=B if j else '#ACB6C7')
+            label(tx,yc,format(v,fmt)+('%' if field=='Miss%' else ''),600 if j else 'normal',color,21.5,'right')
 save(fig,'planners')
 # Matched nuPlan crosswalk example, from the separate illustration run s021.
 d=np.load(base/'data'/'crosswalk.npz',allow_pickle=False)

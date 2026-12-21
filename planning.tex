@@ -1,9 +1,9 @@
 \blk{4.75}{49.65}{23.25}{\track{Autonomous driving}
 A self-driving car needs alternatives, but its candidate paths can overlap~[6]. For each scene, Diffusion Planner~[5] generates 16 paths with the official sampler and 16 with TS.\par\vskip.35cm\fig{scene}}
-\blk{4.75}{68.2}{23.25}{\smallhead{Coverage on 50 nuPlan scenes}
-A scene is a miss if no path ends within 2\,m of the human driver’s endpoint ($\bigstar$).\par\vskip.7cm
-\fig{sweep}\par\vskip.6cm
-With TS at $\alpha=1.3$, endpoints were \bluebold{5.0×} farther apart on average. The miss rate fell from \mbox{\bluebold{50\% to 20\%}}.}
-\blk{4.75}{91.1}{23.25}{\smallhead{Miss rates on two planners}
-In separate tests, both planners missed fewer scenes with TS at $\alpha=1$~[5,7].\par\vskip.54cm
+\blk{4.75}{65.65}{23.25}{\smallhead{Tempering on 50 nuPlan scenes}
+Diversity measures the average distance between pairs of endpoints. A scene is a miss if all 16 endpoints are more than 2\,m from the driver’s endpoint ($\bigstar$).\par\vskip.6cm
+\fig{sweep}\par\vskip-.1cm
+At $\alpha=1.3$ vs. $\alpha=0$ (no tempering), diversity rose \bluebold{2.4×} and the miss rate fell from \mbox{\bluebold{40\% to 20\%}}.}
+\blk{4.75}{91.05}{23.25}{\smallhead{Does TS help both planners?}
+At $\alpha=1$, TS increased diversity and reduced misses in both tests~[5,7].\par\vskip.65cm
 \fig{planners}}
