@@ -1,0 +1,9 @@
+% Upload your chart as figures/dsrl.pdf and replace \slotfig{...} with:
+% \par\vskip1cm\includegraphics[width=\linewidth,height=28cm,keepaspectratio]{figures/dsrl.pdf}\par
+% Add the main finding below the chart and check the page preview.
+\blk{55.95}{49.65}{23.4}{\track{Policy learning (DSRL)}
+DSRL~[8] learns to choose the noise that a frozen diffusion policy maps to an action. If different noise inputs produce similar actions, the policy has little choice. Can tempering widen that range?}
+
+\blk{55.95}{65.65}{23.4}{\smallhead{Policy return}
+Compare DSRL with and without tempering using the same base policy and training budget.
+\slotfig{Return over training}}

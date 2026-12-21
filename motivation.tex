@@ -1,0 +1,14 @@
+% Shared motivation. The applications start below the two columns.
+\blk{4.75}{16.5}{35.3}{\sz{36}{47}
+\head{Why learn a distribution?}
+A diffusion model learns a distribution, so the same input can yield several valid outputs~[1]. When a task has many solutions, a diverse set of samples lets us explore more of them within a fixed budget~[2].\par
+\vskip1.7cm
+\head{Where diversity is lost}
+Different noise seeds can still produce nearly identical samples. Strong classifier-free guidance can improve sample quality at the cost of diversity~[3]. As samples cluster around the most common modes, rare but valid outcomes become harder to find.}
+\blk{42.85}{16.5}{36.5}{\sz{35}{45}
+\head{Tempered sampling}
+At low noise, the score reveals the shape of the data manifold more clearly than the relative density along it~[4].\par\vskip.72cm
+Tempered Score Langevin sampling (TS) flattens the distribution along the manifold. It shifts \textbf{probability mass} toward rare outcomes while keeping samples close to the learned \textbf{support}.\par\vskip.78cm
+{\sz{44}{53}\centering$\displaystyle\pi_\sigma(x)\ \propto\ p_\sigma(x)^{\,\sigma^\alpha},\qquad 0<\alpha<2$\par}\vskip.55cm
+\fig{support}}
+\blk{4.75}{40.6}{35.65}{{\sz{38}{46}\bfseries\color{blue}Can we cover more of the learned support without retraining the model?\par}}

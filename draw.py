@@ -1,0 +1,103 @@
+"""Rebuild the vector figures from the experiment summaries. No model inference."""
+from pathlib import Path
+import json, subprocess
+import numpy as np
+import matplotlib as mpl
+mpl.use('Agg')
+from matplotlib import pyplot as plt, font_manager as fm
+from matplotlib.patches import Rectangle
+base=Path(__file__).resolve().parent
+out=base/'figures'
+out.mkdir(exist_ok=True)
+def data(name): return json.loads((base/'data'/(name+'.json')).read_text())
+try:
+    for weight in ['Regular','SemiBold','Light']:
+        fm.fontManager.addfont(subprocess.check_output(['kpsewhich','IBMPlexSans-'+weight+'.otf'],text=True).strip())
+except (OSError,subprocess.CalledProcessError): pass
+mpl.rcParams.update({'font.family':'sans-serif','font.sans-serif':['IBM Plex Sans','DejaVu Sans'],'pdf.fonttype':42,'axes.linewidth':.8,'axes.edgecolor':'#AAAAAA','axes.spines.top':False,'axes.spines.right':False,'axes.spines.left':False,'font.size':16,'xtick.color':'#555555','ytick.color':'#555555','xtick.major.size':0,'ytick.major.size':0})
+B='#1F4FD1'; G='#666666'; L='#e1e3e8'; K='#111111'; MID='#9cabbf'
+def save(fig,name):
+    fig.savefig(out/(name+'.pdf'),transparent=True)
+    plt.close(fig)
+# Conceptual figure in the style of the original poster.
+# Grey: an illustrative learned density, dashed: a more concentrated distribution.
+# The blue line is a normalized power of the same density.
+x=np.linspace(-3.9,5.8,3500)
+def norm(y):return y/(y.sum()*(x[1]-x[0]))
+def bump(center,width):
+    t=(x-center)/width
+    return np.exp(-.5*t*t)
+p=norm(.92*bump(-.86,.56)+.08*bump(3.15,.48))
+sharp=norm(p**2.9); ts=norm(p**.24)
+fig=plt.figure(figsize=(9.8,4.05))
+a=fig.add_axes([.012,.134,.976,.85]);a.axis('off');a.set_xlim(x.min(),x.max());a.set_ylim(0,1.28)
+a.fill_between(x,p,color='#dedfe1',lw=0)
+a.plot(x,sharp,color='#74767c',lw=2.65,ls=(0,(6,4)))
+a.plot(x,ts,c=B,lw=3.6)
+a.axhline(0,c='black',lw=2.3)
+a.text(-.34,1.12,'Concentrated sampling',color=K,fontsize=19,va='center')
+a.text(-1.48,.55,'Data',ha='right',fontsize=19)
+a.text(-2.12,.195,'Tempered\nsampling',ha='right',color=B,fontsize=20,linespacing=1.0)
+a.text(3.15,ts[x>1.4].max()+.07,'Rare but valid',fontsize=19,ha='center')
+a.text(x.max(),-.05,'Outcomes',ha='right',fontsize=18,va='top')
+save(fig,'support')
+# Both result panels use only the Poster-TS values.
+s=data('nuplan_sweep'); assert s['N']==50 and s['K']==16
+r=s['summary']; aa=np.array([0.,.3,.5,.7,1.,1.3])
+fig=plt.figure(figsize=(9.0,4.48))
+for i,(key,title,limit,ticks,fac,fmt) in enumerate([('ego_pairwise_fde','Endpoint spread (m)',4.51,[0,2,4],1,'.2f'),('ego_miss_rate_2m','Miss rate (%)',62,[0,25,50],100,'.0f')]):
+    y=np.array([r[f'ts_a{v:.1f}_x0'][key]*fac for v in aa]); ref=r['dpm_default'][key]*fac
+    a=fig.add_axes([.064+i*.52,.225,.394,.61])
+    a.set_xlim(-.05,1.5);a.set_ylim(0,limit)
+    a.set_yticks(ticks);a.set_xticks([0,.5,1,1.3],['0','0.5','1','1.3'])
+    a.tick_params(labelsize=15.5,pad=5,colors='black');a.spines['bottom'].set_color(K)
+    a.axhline(ref,color='#444444',lw=1.9,ls=(0,(5,4)))
+    a.plot(aa,y,color=B,lw=3.25,marker='o',ms=7)
+    a.set_title(title,fontsize=18,weight=600,pad=12,loc='left')
+    a.set_xlabel('α',fontsize=17,labelpad=2)
+    a.annotate(format(y[-1],fmt),xy=(1.3,y[-1]),xytext=(0,10),textcoords='offset points',ha='center',fontsize=17,color=B,weight=600)
+    a.annotate('Official  '+format(ref,fmt),xy=(.68,ref),xytext=(0,7),textcoords='offset points',ha='center',fontsize=15.5,color=K)
+save(fig,'sweep')
+fig=plt.figure(figsize=(9.0,4.8))
+a=fig.add_axes([0,0,1,1]);a.axis('off');a.set(xlim=(0,100),ylim=(0,10))
+for i,(f,n,keys,name) in enumerate([('diffusion_planner',48,['dpm_default','ts_only'],'Diffusion Planner'),('flow_planner',32,['flow_official','flow_ts_only'],'Flow-Planner')]):
+    obj=data(f); assert obj['K']==16 and obj['num_scenarios']==n
+    y=9.25-5.18*i
+    a.text(0,y,name+'   ('+str(n)+' scenes)',fontsize=19,weight=600,va='center')
+    for j,key in enumerate(keys):
+        v=obj['summary'][key]['Miss%']
+        yc=y-1.42-j*1.36
+        a.text(0,yc,['Official','TS'][j],fontsize=18,va='center',color=K if j==0 else B)
+        w=v*1.39
+        a.add_patch(Rectangle((18,yc-.45),w,.9,fc=('#B2B6BF',B)[j],ec='none'))
+        a.text(19.6+w,yc,f'{v:.1f}%',fontsize=17.5,va='center',color=(K,B)[j],weight=600)
+save(fig,'planners')
+# Matched nuPlan crosswalk example, from the separate illustration run s021.
+d=np.load(base/'data'/'crosswalk.npz',allow_pickle=False)
+gt=d['gt']
+theta=np.arctan2(*gt[-1,::-1])
+R=np.array([[np.cos(theta),-np.sin(theta)],[np.sin(theta),np.cos(theta)]])
+fig=plt.figure(figsize=(9.4,3.1))
+for j,(key,label) in enumerate([('official','Official'),('ts1.3','TS, α = 1.3')]):
+    a=fig.add_axes([.0+j*.517,.01,.485,.795])
+    a.set_aspect('equal');a.axis('off')
+    for ln in d['lanes']:
+        v=ln[np.abs(ln).sum(-1)>1e-4]
+        if len(v)>1:
+            a.plot(*(v@R).T,c='#CED1D8',lw=1.5,zorder=0)
+    t=gt@R
+    tr=d[key]@R
+    print('Crosswalk:',label,'best FDE',np.min(np.linalg.norm(tr[:,-1]-t[-1],axis=1)))
+    for path in tr:a.plot(*path.T,lw=1.7,color=(B if j else '#616771'),alpha=.6)
+    a.plot(*t.T,ls=(0,(4,3)),lw=1.7,color=K)
+    a.scatter(*tr[:,-1].T,s=41,facecolor=B if j else '#454c5c',edgecolor='none',zorder=10)
+    a.scatter(*t[-1],s=122,marker='*',color='black',edgecolor='white',lw=.55,zorder=11)
+    a.add_patch(plt.Circle(t[-1],2,fill=False,color='black',ls=(0,(2,2)),lw=1.9,zorder=11))
+    from matplotlib.patches import FancyBboxPatch
+    from matplotlib.transforms import Affine2D
+    tf=Affine2D().rotate(-theta)+a.transData
+    a.add_patch(FancyBboxPatch((-2.55,-1.27),5.1,2.54,boxstyle='round,pad=0.01,rounding_size=.57',fc=K,ec='white',lw=.6,transform=tf,zorder=10))
+    for dx in [-1.59,.64]:a.add_patch(Rectangle((dx,-.87),.76,1.74,fc='white',ec='none',transform=tf,zorder=11))
+    a.set_xlim(-5,49);a.set_ylim(-16,9)
+    a.text(0,1.005,label,transform=a.transAxes,fontsize=22,weight=600,color=B if j else K,va='bottom')
+save(fig,'scene')

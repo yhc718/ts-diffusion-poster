@@ -1,0 +1,48 @@
+% A0 portrait. Compile with LuaLaTeX twice.
+\documentclass[final]{beamer}
+\usepackage[size=custom,width=84.1,height=118.9,scale=1.0]{beamerposter}
+\usetheme{Minimal}
+\usepackage{amsmath,amssymb,graphicx,tikz,adjustbox}
+\input{authors.tex}
+% Sort filled author slots by surname, then by full name. Keep open slots at the end.
+\newcommand{\authorlist}{%
+  \directlua{
+    local names = {}
+    local slots = {"authorOne","authorTwo","authorThree","authorFour","authorFive"}
+    for i,key in ipairs(slots) do
+      local name = token.get_macro(key)
+      if name:find("[^ ]") then
+        local surname = name:match("([^ ]+) *$")
+        table.insert(names, {key = key, sort = string.lower(surname.." "..name)})
+      end
+    end
+    table.sort(names,function(a,b) return a.sort < b.sort end)
+    local slash = string.char(92)
+    for i=1,5 do
+      if i > 1 then tex.sprint(slash.."qquad{}") end
+      if names[i] then tex.sprint(slash..names[i].key.."{}")
+      else tex.sprint("[Author "..i.."]") end
+    end
+  }%
+}
+\newcommand{\slotfig}[1]{\par\vskip1cm{\setlength{\fboxsep}{0pt}\colorbox{blue!4}{\parbox[c][32cm][c]{\linewidth}{\centering\sz{31}{41}#1\par\vskip.3cm\textit{Results pending}\par}}}\par}
+\newcommand{\sz}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\blk}[4]{\node[anchor=north west,inner sep=0pt,outer sep=0pt] at ([xshift=#1cm,yshift=-#2cm]current page.north west){\begin{minipage}[t]{#3cm}\raggedright\parindent0pt\parskip0pt\hyphenpenalty=10000\sz{32}{41}#4\par\end{minipage}};}
+\newcommand{\head}[1]{{\sz{50}{57}\bfseries#1\par}\vskip.75cm}
+\newcommand{\track}[1]{{\sz{44}{51}\bfseries#1\par}\vskip.86cm}
+\newcommand{\smallhead}[1]{{\sz{35}{42}\bfseries#1\par}\vskip.6cm}
+\newcommand{\bluebold}[1]{{\color{blue}\bfseries #1}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{figures/#1.pdf}}
+\begin{document}
+\begin{frame}[plain,t]
+\begin{tikzpicture}[remember picture,overlay]
+\blk{4.75}{3.0}{75.2}{{\sz{96}{103}\bfseries Improving sample diversity in pretrained\\diffusion models with tempered sampling\par}}
+\blk{4.75}{11.75}{74.6}{{\sz{40}{48}\color{blue}\adjustbox{max width=\linewidth}{\authorlist}\par}}
+\input{motivation.tex}
+\input{planning.tex}
+\input{preprocessing.tex}
+\input{dsrl.tex}
+\input{references.tex}
+\end{tikzpicture}
+\end{frame}
+\end{document}
