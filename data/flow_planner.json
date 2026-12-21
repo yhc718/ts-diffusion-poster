@@ -3,10 +3,12 @@
   "K": 16,
   "summary": {
     "flow_official": {
-      "Miss%": 28.125
+      "Miss%": 28.125,
+      "pwFDE": 1.9571796720847487
     },
     "flow_ts_only": {
-      "Miss%": 18.75
+      "Miss%": 18.75,
+      "pwFDE": 3.985148586332798
     }
   }
 }
