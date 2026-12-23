@@ -167,3 +167,39 @@ a.set_xlabel('TS minus method, collision rate (pp)',fontsize=18.5,labelpad=8)
 a.text(-1.72,0,'← TS collides less',fontsize=17,color=B,va='center')
 a.text(2.32,0,'TS collides more →',fontsize=17,color=G,va='center',ha='right')
 save(fig,'aug_forest')
+# ----------------------------------------------------------------------------- DSRL in a crowded warehouse (right column)
+# Paths on the left (demos, BC and TS after RL), travel time during RL and the summary bars on the right. Data: data/warehouse.json, data/warehouse_paths.npz.
+# The figure has the width of the column, so font sizes are true points. Positions are in cm from the upper left.
+j=data('warehouse');Q=np.load(base/'data'/'warehouse_paths.npz',allow_pickle=False)
+W,H=23.4,20.85;fig=plt.figure(figsize=(W/2.54,H/2.54))
+def box(x,y,w,h):return fig.add_axes([x/W,1-(y+h)/H,w/W,h/H])
+def put(x,y,t,fs=22,weight=600,color=K,ha='left'):fig.text(x/W,1-y/H,t,fontsize=fs,weight=weight,color=color,ha=ha,va='top',linespacing=1.05)
+for i,(key,title) in enumerate([('demos','Demos'),('bc','BC after RL'),('ts','TS α=1.5 after RL')]):
+    put(.03,i*7.05,title,20,color=B if key=='ts' else K)
+    a=box(.03,i*7.05+.92,5.75,5.75);a.set(xlim=(-.8,20.8),ylim=(-.8,20.8),xticks=[],yticks=[])
+    for s in a.spines.values():s.set_visible(True);s.set_color('#b9bdc6');s.set_linewidth(1.6)
+    for x in (-.5,15.5):
+        for y in (-.5,15.5):a.add_patch(Rectangle((x,y),5,5,fc='#dbe4fa',ec=B,lw=1.6,ls=(0,(3,2)),zorder=1.5))  # goal areas
+    for x in (4.5,12.5):
+        for y in (4.5,12.5):a.add_patch(Rectangle((x,y),3,3,fc='#8f949f',ec='none',zorder=2))  # shelves
+    for n,p in enumerate(Q[key].astype(float)):
+        p=np.vstack([[10,10],p]);side=key=='demos' and Q['demos_side'][n]
+        a.plot(*p.T,color='#4a5870' if key=='demos' else K,lw=1.1 if side else 1.6 if key=='demos' else .9,alpha=.6 if side else .35 if key=='demos' else .16,zorder=3)
+    a.plot(10,10,'o',ms=9,color=K,zorder=5)
+rows=[('ts_a1.5','TS α=1.5',B,'-',5.4),('ts_a1.0','TS α=1.0','#7FA6F2','-',4.4),('const_0.1','Const 0.1','#5F6673',(0,(3,1.5)),3.4),('density','Density','#A9B1BE','-',3.4),('bc','BC',K,'-',4.4)]
+put(6.9,0,'Travel time (lower is better)')
+a=box(8.2,1.15,W-8.2,7.4);a.spines['left'].set_visible(True)
+for s in ('left','bottom'):a.spines[s].set_linewidth(1.6)
+for key,_,c,ls,lw in rows[::-1]:a.plot(np.array(j['decisions'])/1000,j['methods'][key]['curve'],color=c,lw=lw,ls=ls)
+a.set(xlim=(0,400),ylim=(22,48));a.set_yticks([25,35,45]);a.set_xticks([0,100,200,300,400],['0','100k','200k','300k','400k']);a.tick_params(length=0,labelsize=19,colors=G);a.get_xticklabels()[-1].set_ha('right')
+put(8.2+(W-8.2)/2,9.45,'RL decisions',19,'normal',G,'center')
+put(11.65,10.55,'Final\ntime',20);put(16.6,10.55,'On fastest\nlanes',20);put(W,10.55,'Fails\nbefore RL',20,ha='right')
+a=box(0,12.45,W,H-12.45);a.axis('off');a.set(xlim=(0,W),ylim=(4.5,-.5))
+for i,(key,name,c,ls,lw) in enumerate(rows):
+    m=j['methods'][key];k=B if name[:2]=='TS' else K
+    a.plot([6.95,7.9],[i,i],color=c,lw=lw,ls=ls);a.text(8.1,i,name,fontsize=20,weight=600 if i==0 else 'normal',color=k,va='center')
+    for x,v,scale,t in [(11.65,m['final_time'],13.33,f"{m['final_time']:.1f}"),(16.6,m['fastest_lane_pct'],26.8,f"{m['fastest_lane_pct']:.0f}%")]:
+        if v>0:a.barh(i,v/scale,left=x,height=.6,color=c)
+        a.text(x+v/scale+.15,i,t,fontsize=22,weight=600,color=k,va='center')
+    a.text(W,i,f"{m['fail_before_rl_pct']:.0f}%",fontsize=21,color=k,va='center',ha='right')
+save(fig,'warehouse')
