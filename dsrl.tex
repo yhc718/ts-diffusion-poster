@@ -1,9 +1,13 @@
-% Upload your chart as figures/dsrl.pdf and replace \slotfig{...} with:
-% \par\vskip1cm\includegraphics[width=\linewidth,height=28cm,keepaspectratio]{figures/dsrl.pdf}\par
-% Add the main finding below the chart and check the page preview.
-\blk{55.95}{49.65}{23.4}{\track{Policy learning (DSRL)}
-DSRL~[8] learns to choose the noise that a frozen diffusion policy maps to an action. If different noise inputs produce similar actions, the policy has little choice. Can tempering widen that range?}
+% Franka Kitchen. Each sampler's sets are ranked by its own counts. See data/README.md.
+\blk{55.95}{49.65}{23.4}{\track{Diffusion Policy}
+A robot learned seven chores from human demos. They cover 24 sets of four chores~[10].\par\vskip.5cm
+\fig{kitchen_scene}\par\vskip.5cm
+TS put \bluebold{23\%} of trials in its 12 rarest sets, up from \bluebold{18\%} with DDPM. Noise gave 19--20\%, and human demos 40\%.\par\vskip.5cm
+\fig{kitchen_rare}\par\vskip.6cm
+TS changed the first chore most: the bottom burner went from \bluebold{4\% to 23\%}.\par\vskip.5cm
+\fig{kitchen_first}\par}
 
-\blk{55.95}{65.65}{23.4}{\smallhead{Policy return}
-Compare DSRL with and without tempering using the same base policy and training budget.
-\slotfig{Return over training}}
+\blk{55.95}{92.3}{23.4}{\smallhead{Can we change later choices?}
+Late updates ($\sigma=0.18$) doubled two rare choices, but so did noise, and completion fell from 88\% to 75\%.\par}
+
+\blk{55.95}{100.5}{23.4}{\textbf{Does it help DSRL~[8]?} With TS data, it learned the rare bottom-burner start faster (1,800 steps, against 3,000 with DDPM data), but both ended near 100\%. Across all 24 goals, success was the same (54\%).\par}
