@@ -1,13 +1,12 @@
 % Franka Kitchen. Each sampler's sets are ranked by its own counts. See data/README.md.
-\blk{55.95}{49.65}{23.4}{\track{Diffusion Policy}
-A robot learned seven chores from human demos. They cover 24 sets of four chores~[10].\par\vskip.5cm
-\fig{kitchen_scene}\par\vskip.5cm
-TS put \bluebold{23\%} of trials in its 12 rarest sets, up from \bluebold{18\%} with DDPM. Noise gave 19--20\%, and human demos 40\%.\par\vskip.5cm
-\fig{kitchen_rare}\par\vskip.6cm
-TS changed the first chore most: the bottom burner went from \bluebold{4\% to 23\%}.\par\vskip.5cm
-\fig{kitchen_first}\par}
-
-\blk{55.95}{91.4}{23.4}{\smallhead{Similar movements are harder to change}
-After the kettle, the top burner and light start with nearly the same movement as the bottom burner, so TS at its usual noise level can't tell them apart. Low-noise TS ($\sigma=0.18$) doubled them, but so did random noise, and completion fell by 12 points.\par}
-
-\blk{55.95}{102.9}{23.4}{\textbf{Does it help DSRL~[8]?} With TS data, it learned the rare bottom-burner start faster (1,800 steps, against 3,000 with DDPM data), but both ended near 100\%. Across all 24 goals, success was the same (54\%).\par}
+\blk{55.95}{47.95}{23.4}{\sz{32}{36.3}\track{Diffusion Policy}\vskip-.3cm
+A robot learned seven chores from human demos. They cover 24 sets of four chores~[10].\par\vskip.35cm
+\fig{kitchen_scene}\par\vskip.35cm
+TS put \bluebold{23\%} of trials in its 12 rarest sets, up from \bluebold{18\%} with DDPM. Noise gave 19--20\%, and human demos 40\%.\par\vskip.35cm
+\fig{kitchen_rare}\par\vskip.45cm
+TS changed the first chore most: the bottom burner went from \bluebold{4\% to 23\%}.\par\vskip.35cm
+\fig{kitchen_first}\par\vskip.65cm
+\textbf{Does it help DSRL~[8]?} With TS data, it learned the rare bottom-burner start faster (1,800 steps, against 3,000 with DDPM data), but both ended near 100\%. Across all 24 goals, success was the same (54\%).\par\vskip.6cm
+% Warehouse: figures/warehouse.pdf, made by draw.py from data/warehouse.json and data/warehouse_paths.npz.
+{\sz{35}{42}\bfseries DSRL in a crowded warehouse\par}\vskip.55cm
+\fig{warehouse}\par}

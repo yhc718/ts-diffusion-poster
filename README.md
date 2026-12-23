@@ -9,7 +9,7 @@ Import the source ZIP directly into Overleaf. Set the main document to main.tex,
 - In `authors.tex`, put your full name in any empty pair of braces. LuaLaTeX sorts all five names by surname (last word) and breaks ties by given name. Empty slots appear last.
 - motivation.tex contains the two shared upper columns.
 - planning.tex contains the autonomous driving experiment.
-- preprocessing.tex contains the driving data augmentation track (middle column). It is a single block, so text flows downward; the "Theoretical analysis" placeholder at the bottom is reserved for Vincent. Keep the column above the references (about 109 cm from the top).
+- preprocessing.tex contains the driving data augmentation track (middle column). It is a single block, so text flows downward; the "Theoretical analysis" placeholder at the bottom is reserved for Vincent. Keep the column above the references (about 107 cm from the top).
 - dsrl.tex contains the DSRL track. The opening comments show how to replace the temporary figure with a PDF. Replace pending text with the actual experimental results.
 - references.tex holds the bibliography. Keep the current numbering consistent when adding sources.
 - main.tex contains the title and shared layout. The block coordinates are in centimeters from the upper left. Check the PDF for overflow after changing text.
