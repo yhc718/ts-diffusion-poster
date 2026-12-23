@@ -111,3 +111,58 @@ for j,(key,label) in enumerate([('official','Official'),('ts1.3','TS, α = 1.3')
     a.set_xlim(-5,49);a.set_ylim(-16,9)
     a.text(0,1.005,label,transform=a.transAxes,fontsize=22,weight=600,color=B if j else K,va='bottom')
 save(fig,'scene')
+# ----------------------------------------------------------------------------- driving data augmentation (middle column)
+from matplotlib.patches import FancyBboxPatch
+import matplotlib.lines, matplotlib.transforms
+# Three windows that TS (alpha = 1) adds to the predictor's training data, with the alpha = 0 sample for the same history.
+# Agent frame of each window: the car is at the origin facing +x. Data: data/aug_examples.npz (see data/README.md).
+e=np.load(base/'data'/'aug_examples.npz',allow_pickle=False); OBS=int(e['obs'])
+fig=plt.figure(figsize=(9.4,3.35))
+for k in range(3):
+    a=fig.add_axes([k*.3445,.0,.311,.80]);a.set_aspect('equal');a.axis('off')
+    real,ts,a0=e[f'ex{k}_real'],e[f'ex{k}_ts'],e[f'ex{k}_a0']
+    pts=np.concatenate([real,ts,a0]);c=(pts.min(0)+pts.max(0))/2;h=max((pts.max(0)-pts.min(0)).max()/2+5,17)
+    a.set_xlim(c[0]-h,c[0]+h);a.set_ylim(c[1]-h,c[1]+h)
+    d=e[f'ex{k}_drivable']
+    for poly in np.split(d,np.nonzero(np.isnan(d[:,0]))[0]):
+        poly=poly[~np.isnan(poly[:,0])]
+        if len(poly)>2:a.fill(*poly.T,color='#E4E6EA',lw=0,zorder=0)
+    l=e[f'ex{k}_lanes'];a.plot(*l.T,color='white',lw=.8,zorder=1)
+    a.plot(*a0[OBS-1:].T,color='#8D939E',lw=2.6,zorder=3,solid_capstyle='round')
+    a.plot(*ts[OBS-1:].T,color=B,lw=2.8,zorder=4,solid_capstyle='round')
+    a.plot(*real[OBS-1:].T,color=K,lw=1.9,ls=(0,(3,2.2)),zorder=5)
+    a.plot(*real[:OBS].T,color=K,lw=2.4,zorder=5,solid_capstyle='round')
+    a.add_patch(FancyBboxPatch((-2.3,-1.0),4.6,2.0,boxstyle='round,pad=0.01,rounding_size=.5',fc=K,ec='white',lw=.6,zorder=6))
+    for s,col in [(ts,B),(a0,'#8D939E')]:a.scatter(*s[-1],s=34,color=col,zorder=7,edgecolor='none')
+handles=[mpl.lines.Line2D([],[],color=K,lw=2.4),mpl.lines.Line2D([],[],color=K,lw=1.9,ls=(0,(3,2.2))),
+         mpl.lines.Line2D([],[],color='#8D939E',lw=2.6),mpl.lines.Line2D([],[],color=B,lw=2.8)]
+leg=fig.legend(handles,['History','Real future','α = 0','TS, α = 1'],loc='upper left',bbox_to_anchor=(0,1.0),ncol=4,frameon=False,
+               fontsize=19,handlelength=1.6,columnspacing=1.3,handletextpad=.5)
+leg.get_texts()[3].set_color(B);leg.get_texts()[3].set_fontweight(600)
+save(fig,'aug_examples')
+# TS - X at matched caution on the held-out test set (5 seeds per method). Data: data/aug_benchmark.json.
+j=data('aug_benchmark');C=j['contrasts']
+groups=[('Without a generator',[('R','Real data only'),('OS','Oversample rare real windows'),('NOISE0.3','History noise')]),
+        ('Other generators',[('KINR','Kinematic synthesis'),('XPL','Transplant a real rare future'),('ADV2','Adversarial perturbation')]),
+        ('Same diffusion model',[('A','α = 0 (no tempering)'),('L0.4','Constant temperature'),('MIN1.0','Minority guidance'),('HG1.0','Hardness guidance')])]
+fig=plt.figure(figsize=(9.2,4.75))
+a=fig.add_axes([.455,.185,.535,.80])
+y=0;ticks=[];labels=[];heads=[]
+for g,rows in groups:
+    heads.append((y,g));y-=.9
+    for key,name in rows:
+        r=C[key];lo,hi=r['ci_pp'];col=K if (lo>0 or hi<0) else '#8D939E'
+        a.plot([lo,hi],[y,y],color=col,lw=3.2,solid_capstyle='round');a.plot(r['delta_pp'],y,'o',color=col,ms=9.5)
+        if col==K:a.text(r['delta_pp'],y+.38,f"+{r['delta_pp']:.2f} pp",ha='center',va='bottom',fontsize=18,weight=600,color=K)
+        ticks.append(y);labels.append(name);y-=1
+    y-=.2
+a.axvline(0,color=K,lw=1.3,zorder=0)
+for v in (-1.5,-1,-.5,.5,1,1.5,2):a.axvline(v,color='#EEEEEE',lw=1,zorder=-1)
+a.set_yticks(ticks,labels,fontsize=18.5);a.tick_params(axis='y',colors=K,pad=10)
+for yy,g in heads:a.text(-.035,yy,g,transform=mpl.transforms.blended_transform_factory(a.transAxes,a.transData),ha='right',va='center',fontsize=18.5,weight=600,color=K)
+a.set_ylim(y+.55,.6);a.set_xlim(-1.75,2.35);a.set_xticks([-1,0,1,2],['−1','0','+1','+2']);a.tick_params(axis='x',labelsize=18,colors=K)
+a.spines['bottom'].set_color(K)
+a.set_xlabel('TS minus method, collision rate (pp)',fontsize=18.5,labelpad=8)
+a.text(-1.72,0,'← TS collides less',fontsize=17,color=B,va='center')
+a.text(2.32,0,'TS collides more →',fontsize=17,color=G,va='center',ha='right')
+save(fig,'aug_forest')

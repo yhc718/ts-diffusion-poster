@@ -1,0 +1,147 @@
+{
+ "source": "cy-cheng/dma results/bench/test_t1_TS1_primary_k10.json and summary_t1_m03.json (docs/08)",
+ "test": "t1: 600 held-out AV2 scenes, 2516 episodes (occluded side entry, front cut-in, oncoming drift), 5 seeds per method",
+ "compare": "TS1 - X at the same median lag behind the logged driver (interpolated over safety margins 0.3/1.0/2.0 m); paired bootstrap over scenes and seeds; Holm step-down, k = 10, family-wise alpha 0.025 per direction",
+ "holm_alpha": 0.025,
+ "k": 10,
+ "contrasts": {
+  "R": {
+   "delta_pp": -0.49448327867214137,
+   "ci_pp": [
+    -1.2882501348240822,
+    0.38365411067432986
+   ],
+   "lag_m": 45.400055945030616,
+   "p_better": 0.15755627009646303,
+   "p_worse": 0.842443729903537,
+   "ts_better": false,
+   "ts_worse": false
+  },
+  "OS": {
+   "delta_pp": -0.41616548276481935,
+   "ci_pp": [
+    -1.261001692005342,
+    0.4143011111212458
+   ],
+   "lag_m": 45.400055945030616,
+   "p_better": 0.1586967945349448,
+   "p_worse": 0.8413032054650552,
+   "ts_better": false,
+   "ts_worse": false
+  },
+  "NOISE0.3": {
+   "delta_pp": -0.7267214838522502,
+   "ci_pp": [
+    -1.5027619278221276,
+    0.021549276369268157
+   ],
+   "lag_m": 45.400055945030616,
+   "p_better": 0.02901915264074289,
+   "p_worse": 0.9709808473592572,
+   "ts_better": false,
+   "ts_worse": false
+  },
+  "KINR": {
+   "delta_pp": 0.2445606493822909,
+   "ci_pp": [
+    -0.5190544252721401,
+    1.0283461045211906
+   ],
+   "lag_m": 55.47394530653998,
+   "p_better": 0.7316821465428277,
+   "p_worse": 0.26831785345717235,
+   "ts_better": false,
+   "ts_worse": false
+  },
+  "XPL": {
+   "delta_pp": -0.3538814810996459,
+   "ci_pp": [
+    -1.1232212977521039,
+    0.38176236818126924
+   ],
+   "lag_m": 45.400055945030616,
+   "p_better": 0.17757483510908167,
+   "p_worse": 0.8224251648909183,
+   "ts_better": false,
+   "ts_worse": false
+  },
+  "ADV2": {
+   "delta_pp": 1.150076467922865,
+   "ci_pp": [
+    0.30258906253216206,
+    1.9830844505517662
+   ],
+   "lag_m": 45.400055945030616,
+   "p_better": 0.995,
+   "p_worse": 0.005,
+   "ts_better": false,
+   "ts_worse": false
+  },
+  "A": {
+   "delta_pp": -0.38580914925656973,
+   "ci_pp": [
+    -1.2073318855100952,
+    0.4344710022716704
+   ],
+   "lag_m": 45.400055945030616,
+   "p_better": 0.16770833333333332,
+   "p_worse": 0.8322916666666667,
+   "ts_better": false,
+   "ts_worse": false
+  },
+  "L0.4": {
+   "delta_pp": 0.06150059892502252,
+   "ci_pp": [
+    -0.4639256994193615,
+    0.7597192375466754
+   ],
+   "lag_m": 50.640057103907125,
+   "p_better": 0.7095,
+   "p_worse": 0.2905,
+   "ts_better": false,
+   "ts_worse": false
+  },
+  "MIN1.0": {
+   "delta_pp": -0.12489812634346904,
+   "ci_pp": [
+    -0.8586090541490544,
+    0.5586625969952161
+   ],
+   "lag_m": 57.15514798246519,
+   "p_better": 0.3570993296770262,
+   "p_worse": 0.6429006703229738,
+   "ts_better": false,
+   "ts_worse": false
+  },
+  "HG1.0": {
+   "delta_pp": -0.2345722005040657,
+   "ci_pp": [
+    -1.3054480940678996,
+    0.539358291116237
+   ],
+   "lag_m": 45.400055945030616,
+   "p_better": 0.2595,
+   "p_worse": 0.7405,
+   "ts_better": false,
+   "ts_worse": false
+  }
+ },
+ "default_margin": {
+  "R": {
+   "coll_pct": 8.062622309197652,
+   "lag_m": 19.908457332343083
+  },
+  "TS1": {
+   "coll_pct": 4.422700587084149,
+   "lag_m": 45.400055945030616
+  },
+  "ADV2": {
+   "coll_pct": 4.10958904109589,
+   "lag_m": 36.13355091847986
+  },
+  "A": {
+   "coll_pct": 7.20156555772994,
+   "lag_m": 23.86471315748327
+  }
+ }
+}

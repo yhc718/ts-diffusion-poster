@@ -1,9 +1,15 @@
-% Upload your chart as figures/preprocessing.pdf and replace \slotfig{...} with:
-% \par\vskip1cm\includegraphics[width=\linewidth,height=28cm,keepaspectratio]{figures/preprocessing.pdf}\par
-% Add the main finding below the chart and check the page preview.
-\blk{30.35}{49.65}{23.25}{\track{Driving data preprocessing}
-Driving datasets contain many examples of routine traffic. When we generate additional training data, can TS increase the share of rare scenarios that are still realistic?}
-
-\blk{30.35}{65.65}{23.25}{\smallhead{Rare driving scenarios}
-For the same input scenes, draw an equal number of samples from each sampler and count how many are both rare and valid.
-\slotfig{Rare scenario frequency}}
+% Middle column: driving data augmentation (docs/08 benchmark in cy-cheng/dma; data in data/aug_*.{json,npz}).
+% Figures: figures/aug_examples.pdf and figures/aug_forest.pdf, both made by draw.py.
+% The whole column is one block, so text flows downward. Keep the bottom above the references (about 109 cm).
+\blk{30.35}{49.65}{23.25}{\track{Driving data augmentation}
+Driving logs are mostly routine. Does adding TS samples to a motion predictor's training data make the car collide less in rare hazards?\par\vskip.55cm
+\fig{aug_examples}\par\vskip.7cm
+\smallhead{Experiment setup}
+{\sz{29}{37}193,737 Argoverse~2 vehicle windows, plus 40,000 rare, feasible ones per method. A 6-mode MLP predictor (5 seeds) feeds a planner that rejects plans above 1\% collision risk, tested in MetaDrive on 600 held-out hazard scenes.\par}\vskip.85cm
+\smallhead{TS against 10 other methods}
+Caution alone cuts collisions, so we compare at equal median lag behind the logged driver.\par\vskip.45cm
+\fig{aug_forest}\par\vskip.15cm
+{\sz{29}{37}No difference survives Holm correction. At equal caution, TS's \mbox{3.6 pp} lead over real data only shrinks to \mbox{0.5 pp}. 35\% of TS windows end off-road (real: 4\%); the model never sees the map.\par}\vskip.85cm
+% Vincent: write the theoretical analysis here and delete the placeholder box.
+\smallhead{Theoretical analysis}
+{\setlength{\fboxsep}{0pt}\colorbox{blue!4}{\parbox[c][6.9cm][c]{\linewidth}{\centering\sz{29}{37}\textit{In preparation}\par}}}}
