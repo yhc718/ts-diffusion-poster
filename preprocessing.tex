@@ -7,6 +7,13 @@ Driving logs are mostly routine. Does adding TS samples to a motion predictor's 
 \smallhead{TS against 6 other methods}
 Caution alone cuts collisions, so we compare at equal median lag behind the logged driver.\par\vskip.45cm
 \fig{aug_forest}\par\vskip.85cm
-% Vincent: write the theoretical analysis here and delete the placeholder box.
 \smallhead{Theoretical analysis}
-{\setlength{\fboxsep}{0pt}\colorbox{blue!4}{\parbox[c][24.3cm][c]{\linewidth}{\centering\sz{29}{37}\textit{In preparation}\par}}}}
+{\sz{31}{37}
+The generator sees only a vehicle's history $h$. Its trajectory manifold $\mathcal M_h$ spans many roads. Let $A\subseteq\mathcal M_h$ be the paths that fit the current road and that the predictor misses.\par\vskip.24cm
+For a draw $Y$ in the ideal uniform limit of TS~[4],\par\vskip.36cm
+{\sz{35}{43}\centering$\displaystyle p=\Pr(Y\in A\mid h)=\frac{\operatorname{Vol}_{\mathcal M_h}(A)}{\operatorname{Vol}_{\mathcal M_h}(\mathcal M_h)}.$\par}\vskip.24cm
+For $N$ independent draws,\par\vskip.24cm
+{\sz{34}{42}\centering$\displaystyle \Pr(\text{at least one hit})=1-(1-p)^N\le Np.$\par}\vskip.24cm
+If $Np\ll1$, even uniform sampling rarely hits $A$. Adversarial perturbations target prediction errors and can push paths off the road.\par\vskip.24cm
+At equal lag, the estimated collision rate was 1.15 percentage points lower with adversarial augmentation than with TS.\par\vskip.24cm
+The \textbf{geometry of the data manifold} matters. If $A$ occupies little volume but contains the largest prediction errors, maximizing error will yield more hits than uniform sampling.\par}}
