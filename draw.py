@@ -141,12 +141,13 @@ leg=fig.legend(handles,['History','Real future','α = 0','TS, α = 1'],loc='uppe
 leg.get_texts()[3].set_color(B);leg.get_texts()[3].set_fontweight(600)
 save(fig,'aug_examples')
 # TS - X at matched caution on the held-out test set (5 seeds per method). Data: data/aug_benchmark.json.
+# Shows 6 of the 10 pre-registered comparisons; KINR, L0.4, MIN1.0 and HG1.0 were left off the poster (none was significant).
 j=data('aug_benchmark');C=j['contrasts']
 groups=[('Without a generator',[('R','Real data only'),('OS','Oversample rare real windows'),('NOISE0.3','History noise')]),
-        ('Other generators',[('KINR','Kinematic synthesis'),('XPL','Transplant a real rare future'),('ADV2','Adversarial perturbation')]),
-        ('Same diffusion model',[('A','α = 0 (no tempering)'),('L0.4','Constant temperature'),('MIN1.0','Minority guidance'),('HG1.0','Hardness guidance')])]
-fig=plt.figure(figsize=(9.2,4.75))
-a=fig.add_axes([.455,.185,.535,.80])
+        ('Other generators',[('XPL','Transplant a real rare future'),('ADV2','Adversarial perturbation')]),
+        ('Same diffusion model',[('A','α = 0 (no tempering)')])]
+fig=plt.figure(figsize=(9.2,3.61))
+a=fig.add_axes([.455,.2434,.535,.737])
 y=0;ticks=[];labels=[];heads=[]
 for g,rows in groups:
     heads.append((y,g));y-=.9

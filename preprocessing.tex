@@ -4,12 +4,9 @@
 \blk{30.35}{49.65}{23.25}{\track{Driving data augmentation}
 Driving logs are mostly routine. Does adding TS samples to a motion predictor's training data make the car collide less in rare hazards?\par\vskip.55cm
 \fig{aug_examples}\par\vskip.7cm
-\smallhead{Experiment setup}
-{\sz{29}{37}193,737 Argoverse~2 vehicle windows, plus 40,000 rare, feasible ones per method. A 6-mode MLP predictor (5 seeds) feeds a planner that rejects plans above 1\% collision risk, tested in MetaDrive on 600 held-out hazard scenes.\par}\vskip.85cm
-\smallhead{TS against 10 other methods}
+\smallhead{TS against 6 other methods}
 Caution alone cuts collisions, so we compare at equal median lag behind the logged driver.\par\vskip.45cm
-\fig{aug_forest}\par\vskip.15cm
-{\sz{29}{37}No difference survives Holm correction. At equal caution, TS's \mbox{3.6 pp} lead over real data only shrinks to \mbox{0.5 pp}. 35\% of TS windows end off-road (real: 4\%); the model never sees the map.\par}\vskip.85cm
+\fig{aug_forest}\par\vskip.85cm
 % Vincent: write the theoretical analysis here and delete the placeholder box.
 \smallhead{Theoretical analysis}
-{\setlength{\fboxsep}{0pt}\colorbox{blue!4}{\parbox[c][6.9cm][c]{\linewidth}{\centering\sz{29}{37}\textit{In preparation}\par}}}}
+{\setlength{\fboxsep}{0pt}\colorbox{blue!4}{\parbox[c][24.3cm][c]{\linewidth}{\centering\sz{29}{37}\textit{In preparation}\par}}}}
